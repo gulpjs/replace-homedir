@@ -1,6 +1,13 @@
 import os from "node:os";
 import path from "node:path";
 
+/**
+ * Replace user home in a string with another string.
+ *
+ * @param {string} filepath The user-provided filepath.
+ * @param {string | ((match: string, offset: number, input: string) => string)} replacement String to use as the replacement or function to run to produce a replacement string.
+ * @returns {string} The updated filepath.
+ */
 export default function replaceHomedir(filepath, replacement) {
   if (typeof filepath !== "string") {
     throw new Error("Path for replace-homedir must be a string.");
@@ -23,11 +30,11 @@ export default function replaceHomedir(filepath, replacement) {
     return filepath;
   }
 
-  const output = filepath.replace(lookupHome, (...args) => {
+  const output = filepath.replace(lookupHome, (match, offset, input) => {
     let result = replacement;
 
     if (typeof replacement === "function") {
-      result = replacement(...args);
+      result = replacement(match, offset, input);
     }
 
     return `${result}${path.sep}`;
